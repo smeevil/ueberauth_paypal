@@ -9,13 +9,13 @@ defmodule UeberauthPaypal.Mixfile do
       elixir: "~> 1.3",
       name: "Ueberauth Paypal Strategy",
       package: package(),
-      build_embedded: Mix.env == :prod,
-      start_permanent: Mix.env == :prod,
+      build_embedded: Mix.env() == :prod,
+      start_permanent: Mix.env() == :prod,
       source_url: @url,
       homepage_url: @url,
       description: "An Uberauth strategy for Paypal authentication.",
       deps: deps()
-     ]
+    ]
   end
 
   def application do
@@ -26,15 +26,16 @@ defmodule UeberauthPaypal.Mixfile do
     [
       {:oauth2, "~> 0.9.1"},
       {:ueberauth, "~> 0.4.0"},
-      {:ex_doc, ">= 0.0.0", only: :dev},
+      {:ex_doc, ">= 0.0.0", only: :dev}
     ]
-
   end
 
   defp package do
-    [files: ["lib", "mix.exs", "README.md", "LICENSE"],
+    [
+      files: ["lib", "mix.exs", "README.md", "LICENSE"],
       maintainers: ["Gerard de Brieder"],
       licenses: ["MIT"],
-      links: %{"GitHub": @url}]
+      links: %{GitHub: @url}
+    ]
   end
 end

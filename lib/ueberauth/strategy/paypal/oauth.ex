@@ -12,19 +12,21 @@ defmodule Ueberauth.Strategy.Paypal.OAuth do
   to use the paypal sandbox for authentication, by default this is false.
   """
   use OAuth2.Strategy
+
   @defaults [
     authorize_url: "https://www.paypal.com/webapps/auth/protocol/openidconnect/v1/authorize",
     token_url: "https://www.paypal.com/webapps/auth/protocol/openidconnect/v1/tokenservice",
     site: "https://api.paypal.com",
     scope: "openid profile email address",
     strategy: __MODULE__,
-    sandbox: false,
+    sandbox: false
   ]
 
   def scope, do: @defaults[:scope]
 
   def authorize_url!(params \\ [], opts \\ []) do
     params = Keyword.merge([scope: scope()], params)
+
     opts
     |> create_client
     |> OAuth2.Client.authorize_url!(params)
@@ -32,9 +34,12 @@ defmodule Ueberauth.Strategy.Paypal.OAuth do
 
   def get_token!(params \\ [], opts \\ []) do
     auth = Application.get_env(:ueberauth, Ueberauth.Strategy.Paypal.OAuth) || []
+
     opts
     |> create_client
-    |> OAuth2.Client.get_token!(params, [], [{:basic_auth, {auth[:client_id], auth[:client_secret]}}])
+    |> OAuth2.Client.get_token!(params, [], [
+      {:basic_auth, {auth[:client_id], auth[:client_secret]}}
+    ])
   end
 
   def authorize_url(client, params) do
@@ -47,7 +52,7 @@ defmodule Ueberauth.Strategy.Paypal.OAuth do
     |> OAuth2.Strategy.AuthCode.get_token(params, headers)
   end
 
-  def fetch_user(%{token: %{access_token: access_token}}= client) do
+  def fetch_user(%{token: %{access_token: _access_token}} = client) do
     OAuth2.Client.get(client, "/v1/identity/openidconnect/userinfo/?schema=openid")
   end
 
@@ -59,15 +64,17 @@ defmodule Ueberauth.Strategy.Paypal.OAuth do
   end
 
   defp create_sandbox_urls([] = options), do: options
-  defp create_sandbox_urls([{key, "https://" <> _rest = url}|tail]) do
-    [{key, String.replace(url, "paypal.com", "sandbox.paypal.com")}| create_sandbox_urls(tail)]
+
+  defp create_sandbox_urls([{key, "https://" <> _rest = url} | tail]) do
+    [{key, String.replace(url, "paypal.com", "sandbox.paypal.com")} | create_sandbox_urls(tail)]
   end
-  defp create_sandbox_urls([head|tail]), do: [head | create_sandbox_urls(tail)]
+
+  defp create_sandbox_urls([head | tail]), do: [head | create_sandbox_urls(tail)]
 
   defp create_client(opts) do
     opts
     |> enrich_options
-    |> OAuth2.Client.new
+    |> OAuth2.Client.new()
   end
 
   defp enrich_options(opts) do
